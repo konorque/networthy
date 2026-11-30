@@ -12,6 +12,7 @@ import { accountsRouter } from './modules/accounts/accounts.routes.js';
 import { categoriesRouter } from './modules/categories/categories.routes.js';
 import { transactionsRouter } from './modules/transactions/transactions.routes.js';
 import { transfersRouter } from './modules/transfers/transfers.routes.js';
+import { ratesRouter } from './modules/rates/rates.routes.js';
 import { errorHandler } from './middleware/errorHandler.js';
 
 const app = express();
@@ -30,6 +31,7 @@ apiRouter.use('/accounts', accountsRouter);
 apiRouter.use('/categories', categoriesRouter);
 apiRouter.use('/transactions', transactionsRouter);
 apiRouter.use('/transfers', transfersRouter);
+apiRouter.use('/rates', ratesRouter);
 
 apiRouter.get('/health', (_req, res) => {
   res.json({ status: 'ok' });
