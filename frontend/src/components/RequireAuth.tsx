@@ -14,9 +14,11 @@ const PILL_SHRINK: Transition = {
   ease: ['easeOut', 'easeIn'],
 };
 
+// Hover changes only the text color. A hover background would show up as a pale
+// "ghost" box under the cursor while the pill is still sliding between links.
 function navLinkClass({ isActive }: { isActive: boolean }) {
-  return `relative rounded-lg px-3 py-1.5 font-medium transition-colors ${
-    isActive ? 'text-ink' : 'text-muted hover:bg-accent-faint hover:text-ink'
+  return `relative rounded-lg px-3 py-1.5 font-medium transition-[color] ${
+    isActive ? 'text-ink' : 'text-muted hover:text-ink'
   }`;
 }
 
@@ -34,7 +36,15 @@ function NavItem({
   children: ReactNode;
 }) {
   return (
-    <NavLink to={to} end={end} className={navLinkClass}>
+    <NavLink
+      to={to}
+      end={end}
+      className={navLinkClass}
+      // Jump to the top BEFORE the route changes. Motion measures the pill in page
+      // coordinates; if the page scrolled during the switch, the pill would fly in
+      // from below. A new page should open at the top anyway.
+      onClick={() => window.scrollTo(0, 0)}
+    >
       {({ isActive }) => (
         <>
           {isActive && (
@@ -98,7 +108,7 @@ export function RequireAuth() {
 
   return (
     <>
-      <header className="border-b border-line bg-surface sticky top-0">
+      <header className="sticky top-0 border-b border-line bg-surface">
         <div className="flex h-16 items-center justify-between px-4">
           <Link
             to="/"

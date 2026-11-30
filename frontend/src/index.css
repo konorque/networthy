@@ -18,3 +18,9 @@
   --color-transfer: var(--color-stone-500);
   --color-danger: var(--color-rose-600);
 }
+
+/* Always reserve room for the vertical scrollbar, so the layout
+   doesn't jump sideways when a page becomes tall enough to scroll */
+html {
+  scrollbar-gutter: stable;
+}
