@@ -76,6 +76,7 @@ export function TransferForm() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['transactions'] });
       queryClient.invalidateQueries({ queryKey: ['accounts'] });
+      queryClient.invalidateQueries({ queryKey: ['overview'] });
       toast.success('Transfer created');
       reset();
     },
