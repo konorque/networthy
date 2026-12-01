@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 
+// Pending "unlock scroll" from the last close; cancelled if a dialog reopens quickly
+let unlockTimer: ReturnType<typeof setTimeout> | undefined;
+
 type ConfirmDialogProps = {
   open: boolean;
   title: string;
@@ -38,6 +41,24 @@ export function ConfirmDialog({
     if (!dialog) return;
     if (open && !dialog.open) dialog.showModal();
     if (!open && dialog.open) dialog.close();
+  }, [open]);
+
+  // Lock page scroll while open (see html.modal-open in index.css).
+  // The gutter width is measured before it is removed, to compensate with padding.
+  // Measured from the element's box: when the gutter is reserved but empty, Chrome's
+  // clientWidth still counts it as content, so the gap came out as 0 and the page shifted.
+  useEffect(() => {
+    if (!open) return;
+    clearTimeout(unlockTimer);
+    const root = document.documentElement;
+    const gap = window.innerWidth - root.getBoundingClientRect().width;
+    root.style.setProperty('--scrollbar-gap', `${gap}px`);
+    root.classList.add('modal-open');
+    return () => {
+      // Wait for the 300 ms close animation, otherwise the gutter strip
+      // reappears next to the still-fading backdrop
+      unlockTimer = setTimeout(() => root.classList.remove('modal-open'), 300);
+    };
   }, [open]);
 
   return (

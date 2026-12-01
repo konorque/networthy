@@ -17,7 +17,13 @@ export async function listAccounts(userId: string) {
   const accounts = await prisma.account.findMany({
     where: { userId },
     orderBy: { createdAt: 'asc' },
-    select: { id: true, name: true, currency: true, createdAt: true },
+    select: {
+      id: true,
+      name: true,
+      currency: true,
+      createdAt: true,
+      _count: { select: { transactions: true } },
+    },
   });
   const incoming = await prisma.transaction.groupBy({
     by: ['accountId'],

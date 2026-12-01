@@ -24,3 +24,12 @@
 html {
   scrollbar-gutter: stable;
 }
+
+/* While a modal dialog is open: lock page scroll and drop the reserved gutter,
+   so the dimmed backdrop covers the full window width. padding-right (set from JS
+   to the gutter width) keeps the page content from shifting. */
+html.modal-open {
+  overflow: hidden;
+  scrollbar-gutter: auto;
+  padding-right: var(--scrollbar-gap, 0px);
+}
