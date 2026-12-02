@@ -3,6 +3,7 @@ import request from 'supertest';
 import app from '../../app.js';
 import { prisma } from '../../lib/prisma.js';
 import { resetDb, createLoggedInAgent, createAccount } from '../../test/helpers.js';
+import { DEMO_TRANSACTION_COUNT } from './demo.seed.js';
 
 const DEMO_EMAIL = /@demo\.networthy\.app$/;
 const TWO_DAYS_AGO = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000);
@@ -20,8 +21,7 @@ describe('POST /api/auth/demo', () => {
     expect(accounts.body).toHaveLength(3);
 
     const transactions = await agent.get('/api/transactions').expect(200);
-    // 31 income/expense rows + 2 transfers x 2 halves
-    expect(transactions.body).toHaveLength(35);
+    expect(transactions.body).toHaveLength(DEMO_TRANSACTION_COUNT);
   });
 
   it('removes only demo users older than a day, never real users', async () => {
