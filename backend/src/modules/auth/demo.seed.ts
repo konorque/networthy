@@ -36,56 +36,75 @@ const CATEGORIES: Record<CategoryKey, string> = {
   subscriptions: 'Subscriptions',
 };
 
-// [account, category, type, amount (minor units), days ago, note]
-type Row = [AccountKey, CategoryKey, 'INCOME' | 'EXPENSE', number, number, string?];
+// Dates are given as (months ago, position in that month), not fixed days ago:
+// 0 = current month, 1 = previous month; position 0..1 = start..end of the month.
+// For the current month "end" means today, so the demo always has data
+// in "this month" on the Overview, whatever the day of the month is.
+type When = [monthsAgo: 0 | 1, position: number];
+
+// [account, category, type, amount (minor units), when, note]
+type Row = [AccountKey, CategoryKey, 'INCOME' | 'EXPENSE', number, When, string?];
 
 const TRANSACTIONS: Row[] = [
-  ['mono', 'salary', 'INCOME', 6_500_000, 55, 'Monthly salary'],
-  ['mono', 'salary', 'INCOME', 6_500_000, 25, 'Monthly salary'],
-  ['mono', 'rent', 'EXPENSE', 1_800_000, 53, 'Apartment'],
-  ['mono', 'rent', 'EXPENSE', 1_800_000, 23, 'Apartment'],
-  ['mono', 'groceries', 'EXPENSE', 145_000, 50],
-  ['mono', 'groceries', 'EXPENSE', 98_000, 44],
-  ['mono', 'groceries', 'EXPENSE', 167_500, 36],
-  ['mono', 'groceries', 'EXPENSE', 112_000, 29],
-  ['mono', 'groceries', 'EXPENSE', 154_000, 20],
-  ['mono', 'groceries', 'EXPENSE', 89_000, 12],
-  ['mono', 'groceries', 'EXPENSE', 131_000, 5],
-  ['mono', 'utilities', 'EXPENSE', 320_000, 48, 'Electricity, water, internet'],
-  ['mono', 'utilities', 'EXPENSE', 335_000, 18, 'Electricity, water, internet'],
-  ['mono', 'transport', 'EXPENSE', 45_000, 47, 'Taxi'],
-  ['mono', 'transport', 'EXPENSE', 38_000, 33, 'Metro card'],
-  ['mono', 'transport', 'EXPENSE', 52_000, 15, 'Taxi'],
-  ['mono', 'transport', 'EXPENSE', 41_000, 3, 'Metro card'],
-  ['mono', 'cafes', 'EXPENSE', 18_500, 46],
-  ['mono', 'cafes', 'EXPENSE', 22_000, 39],
-  ['mono', 'cafes', 'EXPENSE', 16_000, 27],
-  ['mono', 'cafes', 'EXPENSE', 24_500, 10],
-  ['mono', 'cafes', 'EXPENSE', 19_000, 1],
-  ['mono', 'entertainment', 'EXPENSE', 60_000, 41, 'Cinema'],
-  ['mono', 'entertainment', 'EXPENSE', 120_000, 14, 'Concert'],
-  ['cash', 'cafes', 'EXPENSE', 450, 30, 'Coffee'],
-  ['cash', 'cafes', 'EXPENSE', 600, 8, 'Coffee'],
-  ['cash', 'entertainment', 'EXPENSE', 2_500, 22, 'Board games'],
-  ['wise', 'freelance', 'INCOME', 80_000, 40, 'Landing page'],
-  ['wise', 'freelance', 'INCOME', 95_000, 9, 'Bug fixes'],
-  ['wise', 'subscriptions', 'EXPENSE', 1_299, 38, 'Music'],
-  ['wise', 'subscriptions', 'EXPENSE', 1_299, 8, 'Music'],
+  // Previous month
+  ['mono', 'salary', 'INCOME', 6_500_000, [1, 0.03], 'Monthly salary'],
+  ['mono', 'rent', 'EXPENSE', 1_800_000, [1, 0.07], 'Apartment'],
+  ['mono', 'groceries', 'EXPENSE', 145_000, [1, 0.12]],
+  ['mono', 'groceries', 'EXPENSE', 98_000, [1, 0.3]],
+  ['mono', 'groceries', 'EXPENSE', 167_500, [1, 0.48]],
+  ['mono', 'groceries', 'EXPENSE', 112_000, [1, 0.66]],
+  ['mono', 'groceries', 'EXPENSE', 154_000, [1, 0.85]],
+  ['mono', 'utilities', 'EXPENSE', 320_000, [1, 0.2], 'Electricity, water, internet'],
+  ['mono', 'transport', 'EXPENSE', 45_000, [1, 0.15], 'Taxi'],
+  ['mono', 'transport', 'EXPENSE', 38_000, [1, 0.55], 'Metro card'],
+  ['mono', 'cafes', 'EXPENSE', 18_500, [1, 0.1]],
+  ['mono', 'cafes', 'EXPENSE', 22_000, [1, 0.4]],
+  ['mono', 'cafes', 'EXPENSE', 16_000, [1, 0.75]],
+  ['mono', 'entertainment', 'EXPENSE', 60_000, [1, 0.5], 'Cinema'],
+  ['cash', 'cafes', 'EXPENSE', 450, [1, 0.6], 'Coffee'],
+  ['cash', 'entertainment', 'EXPENSE', 2_500, [1, 0.35], 'Board games'],
+  ['wise', 'freelance', 'INCOME', 80_000, [1, 0.45], 'Landing page'],
+  ['wise', 'subscriptions', 'EXPENSE', 1_299, [1, 0.25], 'Music'],
+  // Current month (spread from the 1st to today)
+  ['mono', 'salary', 'INCOME', 6_500_000, [0, 0], 'Monthly salary'],
+  ['mono', 'rent', 'EXPENSE', 1_800_000, [0, 0.05], 'Apartment'],
+  ['mono', 'groceries', 'EXPENSE', 89_000, [0, 0.2]],
+  ['mono', 'groceries', 'EXPENSE', 131_000, [0, 0.5]],
+  ['mono', 'groceries', 'EXPENSE', 124_000, [0, 0.85]],
+  ['mono', 'utilities', 'EXPENSE', 335_000, [0, 0.3], 'Electricity, water, internet'],
+  ['mono', 'transport', 'EXPENSE', 52_000, [0, 0.4], 'Taxi'],
+  ['mono', 'transport', 'EXPENSE', 41_000, [0, 0.9], 'Metro card'],
+  ['mono', 'cafes', 'EXPENSE', 24_500, [0, 0.15]],
+  ['mono', 'cafes', 'EXPENSE', 19_000, [0, 0.6]],
+  ['mono', 'cafes', 'EXPENSE', 21_500, [0, 1]],
+  ['mono', 'entertainment', 'EXPENSE', 120_000, [0, 0.7], 'Concert'],
+  ['cash', 'cafes', 'EXPENSE', 600, [0, 0.8], 'Coffee'],
+  ['wise', 'freelance', 'INCOME', 95_000, [0, 0.55], 'Bug fixes'],
+  ['wise', 'subscriptions', 'EXPENSE', 1_299, [0, 0.25], 'Music'],
 ];
 
-// [from, to, fromAmount, toAmount, days ago, note]
-type TransferRow = [AccountKey, AccountKey, number, number, number, string];
+// [from, to, fromAmount, toAmount, when, note]
+type TransferRow = [AccountKey, AccountKey, number, number, When, string];
 
 const TRANSFERS: TransferRow[] = [
-  ['wise', 'mono', 50_000, 2_400_000, 35, 'EUR to UAH'],
-  ['mono', 'cash', 2_100_000, 50_000, 24, 'Bought dollars'],
+  ['wise', 'mono', 50_000, 2_400_000, [1, 0.4], 'EUR to UAH'],
+  ['mono', 'cash', 2_100_000, 50_000, [1, 0.7], 'Bought dollars'],
 ];
 
-function daysAgo(days: number): Date {
-  const date = new Date();
-  date.setUTCHours(12, 0, 0, 0);
-  date.setUTCDate(date.getUTCDate() - days);
-  return date;
+// Total rows the seed creates (transfers are two records each); used by tests
+export const DEMO_TRANSACTION_COUNT = TRANSACTIONS.length + TRANSFERS.length * 2;
+
+function dateIn([monthsAgo, position]: When): Date {
+  const now = new Date();
+  const year = now.getUTCFullYear();
+  const month = now.getUTCMonth() - monthsAgo; // Date.UTC handles -1 (December of last year)
+  // Last day we may use: today for the current month, the month's last day otherwise.
+  // Date.UTC(year, month + 1, 0) is "day 0 of next month" = last day of this one.
+  const lastDay =
+    monthsAgo === 0 ? now.getUTCDate() : new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  const day = 1 + Math.round((lastDay - 1) * position);
+  const date = new Date(Date.UTC(year, month, day, 12));
+  return date > now ? now : date; // never in the future
 }
 
 // Runs inside the caller's DB transaction (tx), so either everything is created or nothing
@@ -102,18 +121,18 @@ export async function seedDemoData(tx: Tx, userId: string): Promise<void> {
     categoryIds[key] = category.id;
   }
 
-  const transactions = TRANSACTIONS.map(([account, category, type, amount, days, note]) => ({
+  const transactions = TRANSACTIONS.map(([account, category, type, amount, when, note]) => ({
     accountId: accountIds[account],
     categoryId: categoryIds[category],
     type,
     amount,
-    date: daysAgo(days),
+    date: dateIn(when),
     note: note ?? null,
   }));
 
-  const transferHalves = TRANSFERS.flatMap(([from, to, fromAmount, toAmount, days, note]) => {
+  const transferHalves = TRANSFERS.flatMap(([from, to, fromAmount, toAmount, when, note]) => {
     const transferId = randomUUID();
-    const date = daysAgo(days);
+    const date = dateIn(when);
     return [
       { accountId: accountIds[from], type: 'TRANSFER_OUT' as const, amount: fromAmount, date, note, transferId },
       { accountId: accountIds[to], type: 'TRANSFER_IN' as const, amount: toAmount, date, note, transferId },

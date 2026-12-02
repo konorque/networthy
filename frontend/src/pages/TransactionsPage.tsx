@@ -93,6 +93,7 @@ export function TransactionsPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['transactions'] });
       queryClient.invalidateQueries({ queryKey: ['accounts'] });
+      queryClient.invalidateQueries({ queryKey: ['overview'] });
       reset();
     },
     onError: (err) => setError('root', { message: err.message }),
@@ -104,6 +105,7 @@ export function TransactionsPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['transactions'] });
       queryClient.invalidateQueries({ queryKey: ['accounts'] });
+      queryClient.invalidateQueries({ queryKey: ['overview'] });
       toast.success('Transaction deleted');
     },
     onError: (err) => toast.error(err.message),
@@ -114,6 +116,7 @@ export function TransactionsPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['transactions'] });
       queryClient.invalidateQueries({ queryKey: ['accounts'] });
+      queryClient.invalidateQueries({ queryKey: ['overview'] });
       toast.success('Transfer deleted');
     },
     onError: (err) => toast.error(err.message),

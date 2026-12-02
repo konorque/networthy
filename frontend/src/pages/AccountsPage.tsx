@@ -62,6 +62,7 @@ export function AccountsPage() {
       api('/accounts', { method: 'POST', body: JSON.stringify(data) }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['accounts'] });
+      queryClient.invalidateQueries({ queryKey: ['overview'] });
       reset();
     },
     onError: (err) => setError('root', { message: err.message }),
@@ -72,6 +73,7 @@ export function AccountsPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['accounts'] });
       queryClient.invalidateQueries({ queryKey: ['transactions'] });
+      queryClient.invalidateQueries({ queryKey: ['overview'] });
       toast.success('Account deleted successfully');
       setAccountToDelete(null);
     },

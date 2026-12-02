@@ -5,7 +5,7 @@ import { motion, type Transition } from 'motion/react';
 import { SOFT_SPRING } from '../lib/motion.ts';
 import { useState, type ReactNode } from 'react';
 
-const NAV_PATHS = ['/', '/categories', '/transactions'];
+const NAV_PATHS = ['/', '/accounts', '/categories', '/transactions'];
 // Reverse of the appear spring: small swell, then shrink to zero.
 // Keyframes instead of a spring: a spring to 0 would overshoot into negative scale.
 const PILL_SHRINK: Transition = {
@@ -118,11 +118,14 @@ export function RequireAuth() {
             Networthy
           </Link>
           <nav className="flex gap-1 text-sm">
+            <NavItem to="/" end appear={pillAppear} shrink={shrinkPath === '/'}>
+              Overview
+            </NavItem>
             <NavItem
-              to="/"
+              to="/accounts"
               end
               appear={pillAppear}
-              shrink={shrinkPath === '/'}
+              shrink={shrinkPath === '/accounts'}
             >
               Accounts
             </NavItem>
